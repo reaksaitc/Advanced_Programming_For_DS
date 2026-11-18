@@ -4,3 +4,4 @@ __pycache__/
 .ipynb_checkpoints/
 sample_data.csv
 TP02_cleaned_output.csv
+dataasilida_cleaned.csv
