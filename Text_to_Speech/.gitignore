@@ -1,0 +1,18 @@
+# Model checkpoints
+checkpoints/
+models/
+*.safetensors
+*.pt
+*.pth
+
+# Environment and credentials
+.env
+rclone.conf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Generated audio
+outputs/

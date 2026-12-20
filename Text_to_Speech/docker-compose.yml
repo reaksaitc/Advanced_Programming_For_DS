@@ -1,0 +1,60 @@
+services:
+  backend:
+    build:
+      context: ./backend
+
+    container_name: khmer-tts-backend
+
+    gpus: all
+
+    env_file:
+      - .env
+
+    environment:
+      HF_HOME: /cache/huggingface
+      DEFAULT_REFERENCE_AUDIO: /voices/reference.wav
+      HF_MODEL_ID: ${HF_MODEL_ID:-reaksaitc/Khmer-Spark-TTS}
+      HF_MODEL_REVISION: ${HF_MODEL_REVISION:-641ca51eecfdf681dadf708df9147b6ebf89edc9}
+      FRONTEND_PORT: ${FRONTEND_PORT:-8080}
+
+    volumes:
+      - hf_cache:/cache/huggingface
+      - ./outputs/reference.wav:/voices/reference.wav:ro
+
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8000}:8000"
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=5)"]
+      interval: 15s
+      timeout: 7s
+      start_period: 30s
+      retries: 3
+
+  frontend:
+    build:
+      context: ./frontend
+
+    container_name: khmer-tts-frontend
+
+    environment:
+      API_INTERNAL_URL: http://backend:8000
+
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-8080}:8080"
+
+    depends_on:
+      backend:
+        condition: service_started
+
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 7s
+      start_period: 20s
+      retries: 3
+
+volumes:
+  hf_cache:
